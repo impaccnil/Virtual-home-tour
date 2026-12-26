@@ -1,0 +1,11 @@
+# Allow-list: only website files can be committed. Sources, models, scripts and documents are ignored.
+*
+!*/
+!.gitignore
+!.nojekyll
+!*.html
+!*.jpg
+!*.webp
+!*.svg
+!README.md
+!LICENSE

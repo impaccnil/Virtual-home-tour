@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'sha256-mMVBVk0DWdjF8kip1BdBGpchUJm6nWtedfWMyljuJA8='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio | impaccnil</title>
+<style>
+:root{--ink:#201e1b;--soft:#6b665e;--paper:#f4f2ee;--card:#fff;--line:#e3ded6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:56px 22px 72px}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em}
+header p{color:var(--soft);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:36px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .18s,box-shadow .18s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 34px rgba(30,25,18,.12)}
+.card img{display:block;width:100%;aspect-ratio:22/13;object-fit:cover}
+.card div{padding:18px 20px 20px}
+h2{font-size:19px}
+.card p{color:var(--soft);font-size:15px;margin-top:4px}
+footer{margin-top:48px;color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Portfolio</h1><p>Selected projects by impaccnil</p></header>
+<div class="grid">
+<!-- one card per project: copy this block and point it at the project's folder -->
+<a class="card" href="home-tour/">
+<img src="home-tour.jpg?v=1798265593" alt="Craftsman home with a two-car garage, stone accents and landscaped front yard">
+<div><h2>Virtual home tour</h2><p>A 3 bedroom, 2 bath home modeled from a floor plan, with room-by-room 360&#176; views.</p></div>
+</a>
+<a class="card" href="neighborhood/">
+<img src="neighborhood.jpg?v=dd04bd52" alt="Kirtan St, a quiet street of eight craftsman homes ending in a roundabout beside a canal">
+<div><h2>Kirtan St neighborhood</h2><p>Eight homes on a quiet street by a canal. Move along it in 360&#176; views and stop at each home.</p></div>
+</a>
+</div>
+<footer>&#169; 2026 impaccnil. All rights reserved.</footer>
+</main>
+<script>addEventListener('contextmenu',e=>e.preventDefault());addEventListener('dragstart',e=>e.preventDefault());</script>
+</body>
+</html>

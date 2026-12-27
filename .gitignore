@@ -6,6 +6,7 @@
 !*.html
 !*.jpg
 !*.webp
+!*.mp4
 !*.svg
 !README.md
 !LICENSE

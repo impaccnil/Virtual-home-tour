@@ -6,6 +6,8 @@ Selected projects.
 
 **Kirtan St neighborhood:** https://impaccnil.github.io/Virtual-home-tour/neighborhood/
 
+**Kirtan St video:** https://impaccnil.github.io/Virtual-home-tour/kirtan-st-video/
+
 **All projects:** https://impaccnil.github.io/Virtual-home-tour/
 
 All rights reserved. See LICENSE.

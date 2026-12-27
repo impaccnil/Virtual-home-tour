@@ -10,6 +10,8 @@ Selected projects.
 
 **Creekrise:** https://impaccnil.github.io/Virtual-home-tour/creekrise/
 
+**Creekrise video:** https://impaccnil.github.io/Virtual-home-tour/creekrise-video/
+
 **All projects:** https://impaccnil.github.io/Virtual-home-tour/
 
 All rights reserved. See LICENSE.

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'sha256-gpofP5NYasDXSlh2zHdPOBQ/seZpkS5GPi60xvB3Qtc=' 'sha256-mMVBVk0DWdjF8kip1BdBGpchUJm6nWtedfWMyljuJA8='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Creekrise | Virtual home tour</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#22201d;--paper:#f3f1ed;--glass:rgba(24,22,20,.56);--on:#fff;--accent:#e8b26a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#181614;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--on)}
+.view{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.view[hidden]{display:none!important}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+.bar{position:fixed;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+#modes{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#rooms{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+#rooms::-webkit-scrollbar{display:none}
+#title{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));padding:5px 14px;border-radius:999px;background:var(--glass);font-size:13px;pointer-events:none;white-space:nowrap}
+#map{position:fixed;z-index:4;right:10px;top:calc(62px + env(safe-area-inset-top));width:min(230px,36vw);background:rgba(250,248,244,.92);border-radius:10px;padding:5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#map svg{display:block;width:100%;height:auto}
+#map circle.s{fill:#9a948a;cursor:pointer}
+#map circle.s.on{fill:#c4621f}
+#spots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.spot{position:absolute;left:0;top:0;pointer-events:auto;transform-origin:center;width:66px;height:66px;margin:-33px 0 0 -33px;padding:0;display:grid;place-items:center}
+.spot i{display:block;width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.28);box-shadow:0 1px 8px rgba(0,0,0,.45);transform:scaleY(.52)}
+.spot:hover i,.spot:focus-visible i{background:rgba(232,178,106,.75)}
+.spot b{position:absolute;top:52px;font-weight:600;font-size:12px;text-shadow:0 1px 4px #000,0 0 3px #000;white-space:nowrap}
+#wait{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:999px;background:var(--glass)}
+#wait[hidden]{display:none}
+#hint{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));padding:6px 14px;border-radius:999px;background:var(--glass);font-size:13px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#doll{background:#fff;color:var(--ink)}
+#doll .bar{color:#fff;background:rgba(40,36,32,.78)}
+#doll .bar button[aria-pressed="true"]{color:var(--ink)}
+#oc{touch-action:none}
+#pins{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;padding:3px 9px;min-height:0;font-size:12px;background:var(--glass);border:1px solid rgba(255,255,255,.7);color:#fff}
+#sets{top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#sets[hidden]{display:none}
+#tools{bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+#tools button{min-width:52px;font-size:20px;padding:6px 10px}
+#tools button#reset{font-size:14px}
+#spinnote{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));font-size:13px;color:#6b655c;white-space:nowrap;pointer-events:none}
+#plan{background:#fff;overflow:auto;touch-action:auto;padding:70px 12px 90px}
+#plan img{display:block;margin:0 auto;width:100%;height:100%;object-fit:contain}
+#plan.big img{width:240%;height:auto;max-width:none}
+#note3d{position:fixed;z-index:3;left:10px;top:calc(62px + env(safe-area-inset-top));max-width:150px;font-size:11px;line-height:1.3;padding:4px 9px;border-radius:8px;background:var(--glass);pointer-events:none}
+body.plan #note3d{display:none}
+body.doll #note3d{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-width:120px}
+@media (max-width:900px){body.doll #note3d{bottom:auto;top:calc(108px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:none;white-space:nowrap}}
+#zoom{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--glass)}
+body.doll #map,body.doll #title,body.doll #hint,body.doll #rooms,body.plan #map,body.plan #title,body.plan #hint,body.plan #rooms{display:none}
+@media (max-width:620px){#map{width:128px;top:calc(60px + env(safe-area-inset-top))}#hint{font-size:12px;top:auto;bottom:calc(100px + env(safe-area-inset-bottom))}}
+@media (max-height:500px){#spinnote{display:none}body.doll #note3d{top:auto;left:10px;transform:none;bottom:14px;max-width:120px;white-space:normal}}
+@media (max-height:500px) and (min-width:700px){#sets{left:auto;right:10px;transform:none;top:calc(10px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#doll{background:#20231f}#spinnote{color:#fff;text-shadow:0 1px 4px #000}
+</style>
+</head>
+<body>
+<div class="view" id="walk"><canvas id="c" tabindex="0" aria-label="360 degree view. Drag to look around, arrow keys to turn and walk."></canvas><div id="spots"></div></div>
+<div class="view" id="doll" hidden><canvas id="oc" tabindex="0" aria-label="3D view of the whole house. Drag sideways to spin, up or down to tilt, pinch or scroll to zoom. Arrow keys spin and tilt."></canvas><div id="pins"></div>
+<nav class="bar" id="sets"><button data-s="out" aria-pressed="true">Outside</button><button data-s="in" aria-pressed="false">Inside, roof off</button></nav>
+<div id="spinnote">Drag to spin and tilt. Pinch to zoom.</div>
+<nav class="bar" id="tools"><button id="dl" aria-label="Spin left">&#8630;</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="reset">Reset</button><button id="zi" aria-label="Zoom in">+</button><button id="dr" aria-label="Spin right">&#8631;</button></nav></div>
+<div class="view" id="plan" hidden><img src="plan.svg" alt="Floor plan"><button id="zoom">Zoom</button></div>
+<nav class="bar" id="modes"><button data-m="walk" aria-pressed="true">Walk through</button><button data-m="doll" aria-pressed="false">Overview</button><button data-m="plan" aria-pressed="false">Floor plan</button></nav>
+<div id="map" aria-label="Where you are"></div>
+<div id="note3d">3D rendering. Furnishings and finishes are illustrative.</div>
+<div id="hint">Drag to look around. Tap a circle to walk.</div>
+<div id="title"></div>
+<nav class="bar" id="rooms"></nav>
+<div id="wait" hidden>Loading the room…</div>
+<script>
+"use strict";
+const D={"spots":{"front":{"title":"Front of house","x":-52,"y":41.7,"z":6.0,"floor":-0.67,"head":0,"img":"p/front.jpg?v=f7aa521c","links":["walk","garage"]},"walk":{"title":"Driveway","x":-4,"y":41.7,"z":5.4,"floor":-0.67,"head":0,"img":"p/walk.jpg?v=720ed383","links":["front","entry"]},"entry":{"title":"Entry","x":37.6,"y":41.7,"z":5.3,"floor":0,"head":0,"img":"p/entry.jpg?v=08effacb","links":["walk","formal","study","family"]},"formal":{"title":"Formal living","x":38.6,"y":33.6,"z":5.3,"floor":0,"head":-140,"img":"p/formal.jpg?v=3a446ecc","links":["entry"]},"study":{"title":"Study","x":39.6,"y":50.2,"z":5.3,"floor":0,"head":145,"img":"p/study.jpg?v=544eecbe","links":["entry"]},"family":{"title":"Family room","x":47.4,"y":41.5,"z":5.3,"floor":0,"head":25,"img":"p/family.jpg?v=7012086b","links":["entry","kitchen","primary","porch"]},"kitchen":{"title":"Kitchen","x":50.3,"y":35.9,"z":5.3,"floor":0,"head":-48,"img":"p/kitchen.jpg?v=cd851da6","links":["family","hall"]},"primary":{"title":"Primary bedroom","x":49.8,"y":63.4,"z":5.3,"floor":0,"head":5,"img":"p/primary.jpg?v=212a83d5","links":["family","bath1"]},"bath1":{"title":"Primary bath","x":43.4,"y":63.8,"z":5.3,"floor":0,"head":165,"img":"p/bath1.jpg?v=9618b6a7","links":["primary","closet"]},"closet":{"title":"Primary closet","x":30.4,"y":64.1,"z":5.3,"floor":0,"head":170,"img":"p/closet.jpg?v=e7fdc1aa","links":["bath1"]},"hall":{"title":"Bedroom hall","x":47.3,"y":15.9,"z":5.3,"floor":0,"head":0,"img":"p/hall.jpg?v=fae430ec","links":["kitchen","laundry","bed2","bed3","bed4"]},"laundry":{"title":"Laundry","x":34.2,"y":20.9,"z":5.3,"floor":0,"head":170,"img":"p/laundry.jpg?v=beeb21c9","links":["hall"]},"bed2":{"title":"Bedroom 2","x":38.0,"y":10.6,"z":5.3,"floor":0,"head":-40,"img":"p/bed2.jpg?v=60cc8db6","links":["hall","bath2"]},"bath2":{"title":"Bath 2","x":34.0,"y":4.6,"z":5.3,"floor":0,"head":180,"img":"p/bath2.jpg?v=88d1afc4","links":["bed2"]},"bed3":{"title":"Bedroom 3","x":62.8,"y":10.8,"z":5.3,"floor":0,"head":-140,"img":"p/bed3.jpg?v=1bff2088","links":["hall"]},"bed4":{"title":"Bedroom 4","x":74.1,"y":7.2,"z":5.3,"floor":0,"head":0,"img":"p/bed4.jpg?v=f7479cce","links":["hall"]},"porch":{"title":"Rear porch","x":81.5,"y":47.5,"z":5.4,"floor":0,"head":60,"img":"p/porch.jpg?v=2af42424","links":["family","suite","back"]},"suite":{"title":"In-law suite","x":96.0,"y":28.8,"z":5.3,"floor":0,"head":-12,"img":"p/suite.jpg?v=ab6a0d79","links":["porch","suitebed"]},"suitebed":{"title":"Suite bedroom","x":95.6,"y":9.4,"z":5.3,"floor":0,"head":-20,"img":"p/suitebed.jpg?v=fc89d285","links":["suite"]},"garage":{"title":"Garage","x":24.5,"y":11.0,"z":5.3,"floor":0,"head":125,"img":"p/garage.jpg?v=bc756737","links":["front"]},"back":{"title":"Back yard","x":152,"y":42,"z":5.8,"floor":-0.67,"head":185,"img":"p/back.jpg?v=19f293aa","links":["porch"]}},"walls":[[0,0,30.95,0.83],[33.95,0,38.4,0.83],[41.4,0,46.6,0.83],[49.6,0,53.0,0.83],[56.0,0,61.0,0.83],[64.0,0,67.4,0.83],[70.4,0,72.9,0.83],[75.9,0,82.2,0.83],[85.2,0,100.7,0.83],[103.7,0,112.25,0.83],[0,0,0.83,6.5],[0,9.5,0.83,22],[0,21.17,1.67,22],[17.92,21.17,18.92,22],[28.0,21.17,29.0,22],[111.42,0,112.25,6.0],[111.42,9.0,112.25,19.05],[111.42,21.05,112.25,24.8],[111.42,27.8,112.25,31.83],[92.25,31.0,103.4,31.83],[106.4,31.0,112.25,31.83],[92.25,0,92.95,21.9],[92.25,24.9,92.95,27.85],[92.25,30.85,92.95,31.83],[29.0,0.83,29.5,14.35],[29.0,17.35,29.5,22],[29.0,22,29.83,26.05],[29.0,32.05,29.83,37.57],[29.83,36.7,34.47,37.57],[33.6,36.7,34.47,38.72],[33.6,44.72,34.47,46.5],[29.0,45.9,34.47,46.5],[29.0,45.9,29.83,51.05],[29.0,57.05,29.83,59.9],[19.5,59.07,29.83,59.9],[19.5,59.07,20.33,64.6],[19.5,67.6,20.33,73.67],[19.5,72.84,33.85,73.67],[36.85,72.84,39.5,73.67],[42.5,72.84,49.5,73.67],[52.5,72.84,61.2,73.67],[64.2,72.84,70.4,73.67],[69.7,17.6,70.4,25.2],[69.7,31.35,70.4,33.2],[69.7,45.7,70.4,57.3],[69.7,62.3,70.4,65.6],[69.7,71.6,70.4,73.67],[70.4,17.6,72.55,18.4],[75.55,17.6,76.6,18.4],[75.8,13.5,76.6,18.4],[76.6,13.5,87.55,14.33],[90.05,13.5,92.25,14.33],[29.5,13.5,36.4,13.92],[39.4,13.5,62.0,13.92],[65.0,13.5,72.4,13.92],[75.4,13.5,76.6,13.92],[35.55,0.83,35.87,3.25],[35.55,5.75,35.87,8.9],[35.55,11.4,35.87,13.5],[29.5,7.47,35.55,7.8],[50.4,0.83,50.85,13.5],[65.27,0.83,65.55,3.35],[65.27,5.85,65.55,8.4],[65.27,10.9,65.55,13.5],[65.55,7.47,71.65,7.8],[71.65,0.83,72.0,13.5],[86.85,0.83,87.15,1.9],[86.85,4.4,87.15,9.4],[86.85,11.9,87.15,13.5],[87.15,4.83,92.25,5.13],[29.5,17.8,33.0,18.1],[35.5,17.8,45.73,18.1],[37.96,18.1,38.25,23.9],[42.33,18.1,42.63,18.5],[42.33,21.0,42.63,32.9],[29.83,23.9,42.33,24.15],[58.5,17.8,65.7,18.1],[58.5,18.1,58.8,18.3],[58.5,22.3,58.8,22.5],[60.95,18.1,61.3,22.5],[65.35,18.1,65.7,19.6],[65.35,22.1,65.7,22.9],[42.63,22.5,45.3,22.9],[49.3,22.5,65.7,22.9],[34.47,45.93,42.63,46.5],[42.2,45.93,42.63,48.9],[42.2,51.9,42.63,59.07],[29.83,59.07,47.15,59.6],[46.85,54.46,69.7,54.86],[46.85,54.86,47.15,55.5],[46.85,58.5,47.15,62.85],[46.85,65.35,47.15,72.84],[32.25,59.6,32.7,62.85],[32.25,65.35,32.7,72.84],[43.65,66.2,43.97,72.84],[43.97,66.2,44.15,66.5],[46.65,66.2,46.85,66.5],[96.95,12.15,99.1,12.55],[101.6,12.15,105.5,12.55],[108.0,12.15,111.42,12.55],[96.95,12.15,97.4,21.65],[102.26,12.55,102.6,21.2],[97.4,21.2,111.42,21.65],[92.95,18.0,93.45,18.45],[96.45,18.0,96.95,18.45]],"bounds":[-4,-3,116,77],"over":{"out":{"w":1,"size":[1,1],"mid":0,"rings":[{"el":24,"turn":24,"up":0.28125,"dn":0.28125,"px":2073600,"frames":[{"src":"r/24-0.webp?v=3b495176","a":0.0},{"src":"r/24-1.webp?v=3fdd2244","a":15.0},{"src":"r/24-2.webp?v=1868d7e0","a":30.0},{"src":"r/24-3.webp?v=f3e4ad54","a":45.0},{"src":"r/24-4.webp?v=426c39f7","a":60.0},{"src":"r/24-5.webp?v=1cb8230a","a":75.0},{"src":"r/24-6.webp?v=7e9e6959","a":90.0},{"src":"r/24-7.webp?v=469ab61d","a":105.0},{"src":"r/24-8.webp?v=a42adf00","a":120.0},{"src":"r/24-9.webp?v=e9bc2894","a":135.0},{"src":"r/24-10.webp?v=b1e5cefd","a":150.0},{"src":"r/24-11.webp?v=01d57a78","a":165.0},{"src":"r/24-12.webp?v=d7547aba","a":180.0},{"src":"r/24-13.webp?v=0a300616","a":195.0},{"src":"r/24-14.webp?v=badd89cf","a":210.0},{"src":"r/24-15.webp?v=7559e5b3","a":225.0},{"src":"r/24-16.webp?v=b006598e","a":240.0},{"src":"r/24-17.webp?v=3fc9714d","a":255.0},{"src":"r/24-18.webp?v=c4333502","a":270.0},{"src":"r/24-19.webp?v=1101109f","a":285.0},{"src":"r/24-20.webp?v=b89e2fda","a":300.0},{"src":"r/24-21.webp?v=b71aa550","a":315.0},{"src":"r/24-22.webp?v=b6b9aee6","a":330.0},{"src":"r/24-23.webp?v=4ae59a6a","a":345.0}]},{"el":42,"turn":24,"up":0.28125,"dn":0.28125,"px":2073600,"frames":[{"src":"r/42-0.webp?v=b9a6eed6","a":0.0},{"src":"r/42-1.webp?v=7ed51c2d","a":15.0},{"src":"r/42-2.webp?v=f01bc45b","a":30.0},{"src":"r/42-3.webp?v=e360b814","a":45.0},{"src":"r/42-4.webp?v=47486898","a":60.0},{"src":"r/42-5.webp?v=087c1e31","a":75.0},{"src":"r/42-6.webp?v=7eb5790a","a":90.0},{"src":"r/42-7.webp?v=6bf9e8cc","a":105.0},{"src":"r/42-8.webp?v=10ff7673","a":120.0},{"src":"r/42-9.webp?v=42bf6979","a":135.0},{"src":"r/42-10.webp?v=76c51720","a":150.0},{"src":"r/42-11.webp?v=f94efbe9","a":165.0},{"src":"r/42-12.webp?v=4312142e","a":180.0},{"src":"r/42-13.webp?v=8a3d001c","a":195.0},{"src":"r/42-14.webp?v=c1dfd5a5","a":210.0},{"src":"r/42-15.webp?v=a1149ebc","a":225.0},{"src":"r/42-16.webp?v=b19ea4a5","a":240.0},{"src":"r/42-17.webp?v=92ce26d8","a":255.0},{"src":"r/42-18.webp?v=23acebbe","a":270.0},{"src":"r/42-19.webp?v=43816876","a":285.0},{"src":"r/42-20.webp?v=19dc056f","a":300.0},{"src":"r/42-21.webp?v=c8fed37a","a":315.0},{"src":"r/42-22.webp?v=a9c15692","a":330.0},{"src":"r/42-23.webp?v=4302832f","a":345.0}]}]}}};
+const $=s=>document.querySelector(s), rad=Math.PI/180;
+const S=D.spots, ids=Object.keys(S);
+let cur=ids.includes(location.hash.slice(1))?location.hash.slice(1):'front';
+let yaw=S[cur].head*rad, pitch=-4*rad, zoom=1, vy=0, vp=0, move=null, mode='walk', dirty=true;
+/* ---------- WebGL: one full-screen triangle that looks up the panorama ---------- */
+const cv=$('#c'), gl=cv.getContext('webgl2',{antialias:false});
+if(!gl){$('#hint').textContent='This browser cannot draw the 3D view. Try Overview or Floor plan.';}
+function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
+let U={};
+if(gl){
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+out vec2 p;void main(){vec2 v=vec2((gl_VertexID<<1&2),(gl_VertexID&2))*2.-1.;p=v;gl_Position=vec4(v,0,1);}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 p;out vec4 o;uniform sampler2D a,b;uniform float k,yaw,pitch,za,zb;uniform vec2 t;
+vec3 look(sampler2D s,float z){
+ float cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+ vec3 f=vec3(cp*cy,cp*sy,sp),r=vec3(-sy,cy,0),u=vec3(-sp*cy,-sp*sy,cp);
+ vec3 d=normalize(f+r*p.x*t.x/z+u*p.y*t.y/z);
+ return texture(s,vec2(.5+atan(d.y,d.x)/6.2831853,.5-asin(clamp(d.z,-1.,1.))/3.14159265)).rgb;}
+void main(){o=vec4(mix(look(a,za),look(b,zb),k),1);}`));
+gl.linkProgram(pr);gl.useProgram(pr);
+for(const n of ['a','b','k','yaw','pitch','za','zb','t'])U[n]=gl.getUniformLocation(pr,n);
+gl.uniform1i(U.a,0);gl.uniform1i(U.b,1);
+}
+const cache={};
+function load(id){
+ if(cache[id])return cache[id].p;
+ const c=cache[id]={};
+ c.p=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{
+   if(gl){const x=gl.createTexture(),max=gl.getParameter(gl.MAX_TEXTURE_SIZE);let src=im;
+     if(im.width>max){src=document.createElement('canvas');src.width=max;src.height=max/2;src.getContext('2d').drawImage(im,0,0,max,max/2)}
+     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
+     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+     c.tex=x}
+   ok(c)};
+  im.onerror=()=>{delete cache[id];no()};im.src=S[id].img});
+ return c.p;
+}
+function bind(unit,id){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,cache[id].tex)}
+function tans(){const a=cv.clientWidth/cv.clientHeight;
+ let tx=Math.tan(50*rad), ty=tx/a;                 /* 100 degrees wide on a computer */
+ const top=Math.tan(46*rad); if(ty>top){ty=top;tx=ty*a}
+ return [tx,ty]}
+/* ---------- moving between spots ---------- */
+async function go(id,walking){
+ if(move||id===cur&&walking){return}
+ const w=setTimeout(()=>$('#wait').hidden=false,250);
+ try{await load(cur);await load(id)}catch(e){clearTimeout(w);$('#wait').hidden=false;$('#wait').textContent='That view did not load. Check your connection and tap it again.';setTimeout(()=>{$('#wait').hidden=true;$('#wait').textContent='Loading the room…'},3000);return}
+ clearTimeout(w);$('#wait').hidden=true;
+ const from=cur; cur=id;
+ if(!walking){yaw=S[id].head*rad;pitch=-4*rad;zoom=1}
+ move={from,t0:performance.now(),dur:from===id?0:walking?620:380,walking};
+ history.replaceState(null,'','#'+id);
+ ui(); dirty=true;
+ S[id].links.forEach(l=>load(l).catch(()=>{}));
+}
+function ahead(sign){
+ const a=S[cur];let best=null,score=1e9;
+ for(const l of a.links){const b=S[l],ang=Math.atan2(b.y-a.y,b.x-a.x),off=Math.abs(Math.atan2(Math.sin(ang-yaw-(sign<0?Math.PI:0)),Math.cos(ang-yaw-(sign<0?Math.PI:0))));
+  const s=off*14+Math.hypot(b.x-a.x,b.y-a.y)*.4;if(off<1.3&&s<score){score=s;best=l}}
+ if(best)go(best,true);
+}
+/* floor circles */
+const spotEls=[];
+function buildSpots(){
+ const box=$('#spots');box.textContent='';spotEls.length=0;
+ for(const l of S[cur].links){const b=document.createElement('button');b.className='spot';b.innerHTML='<i></i><b></b>';b.querySelector('b').textContent=S[l].title;b.setAttribute('aria-label','Walk to '+S[l].title);b.onclick=()=>go(l,true);box.appendChild(b);spotEls.push([b,l])}
+}
+function placeSpots(){
+ const [tx,ty]=tans(),W=cv.clientWidth,H=cv.clientHeight,a=S[cur];
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ for(const [el,l] of spotEls){const b=S[l];
+  let dx=b.x-a.x,dy=b.y-a.y,dz=b.floor-a.z;const n=Math.hypot(dx,dy);
+  if(n>16){dx*=16/n;dy*=16/n}
+  const cz=dx*cp*cy+dy*cp*sy+dz*sp, rx=-dx*sy+dy*cy, uy=-dx*sp*cy-dy*sp*sy+dz*cp;
+  let X=W/2+(rx/cz)/(tx/zoom)*W/2, Y=H/2-(uy/cz)/(ty/zoom)*H/2;
+  const show=!move&&cz>0&&X>-20&&X<W+20;
+  el.style.display=show?'grid':'none';
+  if(show){Y=Math.min(Y,H-130);const k=Math.max(.62,Math.min(1.15,9/Math.max(n,6)));el.style.transform=`translate(${X}px,${Y}px) scale(${k})`}
+ }
+}
+/* little map */
+const mapEl=$('#map');
+(function(){const [x0,y0,x1,y1]=D.bounds; /* screen right = +y, screen up = back of house */
+ let s=`<svg viewBox="${y0} ${-x1} ${y1-y0} ${x1-x0}">`;
+ for(const w of D.walls)s+=`<rect x="${w[1]}" y="${-w[2]}" width="${w[3]-w[1]}" height="${w[2]-w[0]}" fill="#4a453e"/>`;
+ s+='<path id="cone" fill="#c4621f" opacity=".3"/>';
+ for(const id of ids)s+=`<circle class="s" data-id="${id}" cx="${S[id].y}" cy="${-S[id].x}" r="1.3"><title>${S[id].title}</title></circle>`;
+ mapEl.innerHTML=s+'</svg>';
+ mapEl.querySelectorAll('circle').forEach(c=>c.onclick=()=>go(c.dataset.id,false));
+})();
+function cone(){const a=S[cur],h=42*rad,r=7;const p=t=>`${a.y+r*Math.sin(t)} ${-a.x-r*Math.cos(t)}`;
+ $('#cone').setAttribute('d',`M${a.y} ${-a.x}L${p(yaw-h)}A${r} ${r} 0 0 1 ${p(yaw+h)}Z`)}
+function ui(){
+ $('#title').textContent=S[cur].title;
+ document.querySelectorAll('#rooms button').forEach(b=>{const on=b.dataset.id===cur;b.setAttribute('aria-pressed',on);if(on){const r=$('#rooms');r.scrollLeft=b.offsetLeft-r.clientWidth/2+b.clientWidth/2}});
+ mapEl.querySelectorAll('circle').forEach(c=>c.classList.toggle('on',c.dataset.id===cur));
+ buildSpots();
+}
+for(const id of ids){const b=document.createElement('button');b.dataset.id=id;b.textContent=S[id].title;b.onclick=()=>{setMode('walk');go(id,false)};$('#rooms').appendChild(b)}
+/* ---------- input ---------- */
+const ptr=new Map();let pinch=0,last=0;
+const stop=()=>{$('#hint').style.opacity=0};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);vy=vp=0;pinch=0;last=performance.now();stop()});
+cv.addEventListener('pointermove',e=>{const q=ptr.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=clampZ(zoom*d/pinch);pinch=d}
+ else{const [tx]=tans(),k=2*Math.atan(tx/zoom)/cv.clientWidth;yaw-=dx*k;pitch=clampP(pitch+dy*k);vy=-dx*k;vp=dy*k;last=performance.now()}
+ dirty=true});
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{ptr.delete(e.pointerId);pinch=0;if(performance.now()-last>90)vy=vp=0});
+const clampZ=z=>Math.max(.85,Math.min(2.4,z)), clampP=p=>Math.max(-70*rad,Math.min(70*rad,p));
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clampZ(zoom*Math.exp(-e.deltaY*.0012));dirty=true},{passive:false});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(mode==='doll'){if(k==='arrowleft')turn(-1);else if(k==='arrowright')turn(1);else if(k==='arrowup')tip(1);else if(k==='arrowdown')tip(-1);else if(k==='+'||k==='=')zoomAt(1.3);else if(k==='-')zoomAt(1/1.3);else return;e.preventDefault();return}
+ if(mode!=='walk')return;
+ if(k==='arrowleft'||k==='a'){yaw-=12*rad}else if(k==='arrowright'||k==='d'){yaw+=12*rad}
+ else if(k==='arrowup'||k==='w'){ahead(1)}else if(k==='arrowdown'||k==='s'){ahead(-1)}else return;
+ e.preventDefault();stop();dirty=true});
+/* ---------- overview: spin, tilt, zoom and pan pre-rendered frames ----------
+   Each set (outside, inside) has rings of frames, one ring per camera height, lowest first. az is the turn in degrees,
+   tilt a ring number that can sit between two rings while it moves. */
+const oc=$('#oc'),g=oc.getContext('2d'),pinBox=$('#pins');
+const SETS=D.over,all=[];
+for(const k in SETS)SETS[k].rings.forEach((r,i)=>r.frames.forEach(f=>{f.r=i;f.set=k;all.push(f)}));
+let set='out',az=0,spin=0,tilt=SETS.out.mid,goal=tilt,oz=1,ox=0,oy=0,odirty=true,pinEls=[],snap=false,otime=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), top_=()=>SETS[set].rings.length-1;
+const apart=f=>{const d=Math.abs(f.a-az)%360;return d>180?360-d:d};
+const far=f=>f.set===set?apart(f)+30*Math.abs(f.r-tilt):1e4;
+/* Downloads stay compressed in memory; only the frames nearest the current view are kept decoded (up to 10 MB each). */
+const room=(Math.min(screen.width,screen.height)<700||(navigator.deviceMemory||8)<=4?130:380)*1e6/4;
+const size=f=>SETS[f.set].rings[f.r].px;
+let loading=0,decoding=0,nextLook=0;
+function fetchFrame(f){f.busy=true;loading++;
+ fetch(f.src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{f.blob=b}).catch(()=>{f.wait=performance.now()+4000}).finally(()=>{f.busy=false;loading--;preload()})}
+function decodeFrame(f){f.busy=true;decoding++;
+ createImageBitmap(f.blob).then(b=>{f.bmp=b;odirty=true}).catch(()=>{f.blob=null;f.wait=performance.now()+4000}).finally(()=>{f.busy=false;decoding--;preload()})}
+function preload(){
+ if(mode!=='doll')return;
+ const now=performance.now(),mine=all.filter(f=>f.set===set).sort((a,b)=>far(a)-far(b)),want=[];
+ let sum=0;for(const f of mine){sum+=size(f);if(want.length>6&&(sum>room||want.length>47))break;want.push(f)}
+ for(const f of want)if(f.blob&&!f.bmp&&!f.busy&&decoding<2)decodeFrame(f);
+ if(loading<4)for(const f of mine){if(loading>=4)break;
+  if(!f.blob&&!f.busy&&!(f.wait>now)&&(Math.abs(f.r-goal)<.5||apart(f)<60))fetchFrame(f)}
+ const keep=new Set(want),spare=all.filter(f=>f.bmp&&!keep.has(f)).sort((a,b)=>far(b)-far(a));
+ let held=all.reduce((n,f)=>n+(f.bmp?size(f):0),0);
+ for(const f of spare){if(held<=room)break;held-=size(f);f.bmp.close();f.bmp=null}
+}
+function nearest(ring){let best=null;for(const f of ring.frames)if(f.bmp&&(!best||apart(f)<apart(best)))best=f;return best}
+/* what is on screen between ring i and i+1: camera height, and the reach above and below the centre */
+function view(){const R=SETS[set].rings,i=clamp(Math.floor(tilt),0,Math.max(0,top_()-1)),e=tilt-i,p=R[i],q=R[i+1]||p,m=n=>p[n]+(q[n]-p[n])*e;
+ return {i,e,el:m('el'),up:m('up'),dn:m('dn')}}
+/* screen position of the centre and pixels per unit; the fit eases a little while tilting so tall views still fit the window */
+function place(){const W=oc.clientWidth,H=oc.clientHeight,v=view(),iw=SETS[set].w,ih=v.up+v.dn,m=SETS[set].rings[SETS[set].mid];
+ const free=H-(H<500?120:190),k=Math.min(Math.max(W/iw,H/ih),1.6*W/iw)*oz;
+ const w=iw*k,h=ih*k,mx=Math.max(0,(w-W)/2),my=Math.max(0,(h-H)/2);
+ ox=clamp(ox,-mx,mx);oy=clamp(oy,-my,my);
+ return [W/2+ox,H/2+oy+(v.up-v.dn)/2*k,k]}
+/* how tall the house looks from a given height: lets a frame stretch toward the next ring so the blend reads as movement */
+const tall=()=>1;
+function paint(){
+ const O=SETS[set],dpr=Math.min(devicePixelRatio||1,3),W=Math.round(oc.clientWidth*dpr),H=Math.round(oc.clientHeight*dpr);
+ if(oc.width!==W||oc.height!==H){oc.width=W;oc.height=H}
+ g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,oc.clientWidth,oc.clientHeight);
+ const {i,e,el}=view();
+ let a=nearest(O.rings[i]),b=e>0&&O.rings[i+1]?nearest(O.rings[i+1]):null,k=clamp((e-.38)/.24,0,1);k=k*k*(3-2*k);
+ if(!a&&!b)a=all.filter(f=>f.bmp&&f.set===set).sort((p,q)=>far(p)-far(q))[0];
+ if(!a){a=b;b=null}
+ if(!b)k=0;
+ pinEls.forEach(p=>p.hidden=true);
+ if(!a){g.fillStyle='#fff';g.font='15px system-ui,sans-serif';g.textAlign='center';g.fillText('Loading the house\u2026',oc.clientWidth/2,oc.clientHeight/2);return}
+ const [cx,cy,z]=place();g.imageSmoothingQuality='high';
+ const at=[a,b].map(f=>f&&tall(el)/tall(O.rings[f.r].el));
+ [[a,1-k,at[0]],[b,k,at[1]]].forEach(([f,o,s])=>{if(!f||o<=0)return;g.globalAlpha=o;const r=O.rings[f.r];g.drawImage(f.bmp,cx-O.w/2*z,cy-r.up*z*s,O.w*z,(r.up+r.dn)*z*s);g.globalCompositeOperation='lighter'});
+ const pins=a.pins||[];
+ while(pinEls.length<pins.length){const b=document.createElement('button');b.className='pin';b.onclick=()=>{setMode('walk');go(b.dataset.id,false)};pinBox.appendChild(b);pinEls.push(b)}
+ pinEls.forEach((p,n)=>{if(!pins[n])return;let [id,u,v]=pins[n];v*=at[0];
+   if(b){const q=b.pins[n];u+=(q[1]-u)*k;v+=(q[2]*at[1]-v)*k}
+   p.hidden=false;if(p.dataset.id!==id){p.dataset.id=id;p.textContent=S[id].title}
+   p.style.transform=`translate(${cx+u*z}px,${cy+v*z}px) translate(-50%,-50%)`})
+}
+function zoomAt(f,cx,cy){const W=oc.clientWidth,H=oc.clientHeight,nz=Math.max(1,Math.min(3.6,oz*f)),r=nz/oz;snap=false;
+ cx=(cx??W/2)-W/2;cy=(cy??H/2)-H/2;ox=cx-(cx-ox)*r;oy=cy-(cy-oy)*r;oz=nz;if(oz===1){ox=0;oy=0}odirty=true}
+function turn(s){const step=360/SETS[set].rings[Math.round(goal)].turn;spin=0;az=(Math.round(az/step)+s*2)*step;odirty=true}
+function tip(s){goal=clamp(Math.round(goal)+s,0,top_());odirty=true}
+function home(){az=0;spin=0;oz=1;ox=oy=0;snap=false;tilt=goal=SETS[set].mid;odirty=true}
+$('#dl').onclick=()=>turn(-1);$('#dr').onclick=()=>turn(1);
+$('#zi').onclick=()=>zoomAt(1.45);$('#zo').onclick=()=>zoomAt(1/1.45);
+$('#reset').onclick=home;
+document.querySelectorAll('#sets button').forEach(b=>b.onclick=()=>{set=b.dataset.s;home();
+ document.querySelectorAll('#sets button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+/* One finger: sideways spins, up and down tilts, whichever way the thumb mostly moves. Zoomed in, one finger moves the
+   picture instead, and keeps spinning once the picture's edge is reached. Two fingers zoom and move. */
+const op=new Map(),CLOSE=1.12;let ogap=0,omid=null,otap=0,omoved=0,olast=0,axis='',ax=0,ay=0,from=0,multi=false;
+const note=()=>$('#spinnote').style.visibility='hidden';
+function letGo(){if(axis==='y'||goal!==Math.round(goal)){const d=tilt-from;goal=clamp(Math.abs(d)>.2?from+Math.sign(d)*Math.max(1,Math.round(Math.abs(d))):from,0,top_())}axis='';ax=ay=0;odirty=true}
+oc.addEventListener('pointerdown',e=>{oc.setPointerCapture(e.pointerId);op.set(e.pointerId,[e.clientX,e.clientY]);spin=0;ogap=0;omid=null;omoved=op.size>1?99:0;note();
+ letGo();from=goal;snap=false;multi=op.size>1});
+oc.addEventListener('pointermove',e=>{const q=op.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];op.set(e.pointerId,[e.clientX,e.clientY]);omoved+=Math.abs(dx)+Math.abs(dy);
+ const box=oc.getBoundingClientRect();
+ if(op.size===2){const [a,b]=[...op.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2-box.left,(a[1]+b[1])/2-box.top];
+   if(omid){ox+=m[0]-omid[0];oy+=m[1]-omid[1]}if(ogap)zoomAt(d/ogap,m[0],m[1]);ogap=d;omid=m}
+ else if(op.size===1){
+   ax=ax*.85+Math.abs(dx);ay=ay*.85+Math.abs(dy);
+   if(!axis){if(omoved>5)axis=ay>ax?'y':'x'}else if(axis==='x'?ay>2.2*ax+3:ax>2.2*ay+3){const n=axis==='x'?'y':'x';if(axis==='y'){letGo();from=goal}axis=n;spin=0}
+   const k=360/(Math.max(oc.clientWidth,320)*1.25)/Math.sqrt(oz);let s=0;
+   if(oz>CLOSE){const want=ox+dx;ox=want;oy+=dy;place();if(axis==='x')s=(want-ox)*k}
+   else if(!multi){if(axis==='x')s=dx*k;else if(axis==='y'){goal=tilt=clamp(tilt+dy/clamp(oc.clientHeight*.12,70,110),0,top_())}}
+   az+=s;spin=s;olast=performance.now()}
+ odirty=true});
+for(const t of ['pointerup','pointercancel'])oc.addEventListener(t,e=>{if(!op.delete(e.pointerId))return;ogap=0;omid=null;if(performance.now()-olast>90)spin=0;
+ letGo();if(!op.size&&oz>1&&oz<CLOSE&&multi)snap=true;
+ if(t==='pointerup'&&!op.size&&omoved<8){const now=performance.now(),box=oc.getBoundingClientRect();
+   if(now-otap<320){oz>1.05?zoomAt(1/oz):zoomAt(2.4,e.clientX-box.left,e.clientY-box.top);otap=0}else otap=now}});
+oc.addEventListener('wheel',e=>{e.preventDefault();const box=oc.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0016),e.clientX-box.left,e.clientY-box.top);note()},{passive:false});
+function overview(){
+ const now=performance.now(),ease=still.matches?1:1-Math.exp(-Math.min(50,now-otime)/75);otime=now;
+ if(!op.size&&Math.abs(spin)>.04){az+=spin;spin*=.93;odirty=true}
+ if(axis!=='y'&&tilt!==goal){tilt+=(goal-tilt)*ease;if(Math.abs(goal-tilt)<.004)tilt=goal;odirty=true}
+ if(snap){const r=1+(oz-1)*(1-ease);ox*=1-ease;oy*=1-ease;oz=r<1.002?1:r;if(oz===1){ox=oy=0;snap=false}odirty=true}
+ if(odirty||now>nextLook){nextLook=now+500;preload()}
+ if(odirty){odirty=false;paint()}
+}
+$('#zoom').onclick=()=>{const b=$('#plan').classList.toggle('big');$('#zoom').textContent=b?'Fit':'Zoom'};
+if(!D.over.in)$('#sets').hidden=true;
+function setMode(m){mode=m;for(const n of ['walk','doll','plan'])$('#'+n).hidden=n!==m;
+ document.body.className=m;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ dirty=true;odirty=true}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+addEventListener('resize',()=>{dirty=true;odirty=true});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(ids.includes(id)&&id!==cur)go(id,false)});
+/* ---------- draw ---------- */
+let shown=false;
+function draw(now){
+ requestAnimationFrame(draw);
+ if(mode==='doll'){overview();return}
+ if(mode!=='walk'||!gl)return;
+ if(!ptr.size&&(Math.abs(vy)>2e-4||Math.abs(vp)>2e-4)){yaw+=vy;pitch=clampP(pitch+vp);vy*=.9;vp*=.9;dirty=true}
+ if(!dirty&&!move)return;
+ if(!cache[cur]?.tex)return;
+ const dpr=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);
+ let k=1,za=zoom,zb=zoom,from=cur;
+ if(move){const t=move.dur?Math.min(1,(now-move.t0)/move.dur):1,e=t*t*(3-2*t);from=move.from;k=e;
+  if(move.walking){za=zoom*(1+.5*e);zb=zoom*(.82+.18*e)}
+  if(t>=1){move=null;from=cur;k=1;za=zb=zoom}}
+ if(!cache[from]?.tex)from=cur;
+ bind(0,from);bind(1,cur);
+ const [tx,ty]=tans();
+ gl.uniform1f(U.k,k);gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);gl.uniform1f(U.za,za);gl.uniform1f(U.zb,zb);gl.uniform2f(U.t,tx,ty);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ placeSpots();cone();dirty=!!move;
+}
+ui();$('#wait').hidden=false;
+load(cur).then(()=>{$('#wait').hidden=true;dirty=true;S[cur].links.forEach(l=>load(l).catch(()=>{}))}).catch(()=>{$('#wait').textContent='The view did not load. Reload the page to try again.'});
+requestAnimationFrame(draw);
+setTimeout(stop,9000);
+</script>
+<script>addEventListener('contextmenu',e=>e.preventDefault());addEventListener('dragstart',e=>e.preventDefault());</script>
+</body>
+</html>
